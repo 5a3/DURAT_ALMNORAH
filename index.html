@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سحب مسابقة درة المنورة للنقل الدولي</title>
+    <!-- خط تجوال العربي -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة قصاصات الاحتفال Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-navy: #0e2a56;
+            --secondary-blue: #0077c8;
+            --accent-orange: #f26522;
+            --accent-gold: #ffb100;
+            --bg-light: #f4f7fb;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --border-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #091d3e 0%, #0d3875 50%, #05142b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: var(--border-radius);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 20px rgba(242, 101, 34, 0.2);
+            padding: 35px 25px;
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* رأس الصفحة والشعار */
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .logo-box {
+            display: inline-block;
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 12px;
+        }
+
+        .logo-box img {
+            max-height: 80px;
+            object-fit: contain;
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--primary-navy);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-orange);
+            background: #fff3ed;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 50px;
+        }
+
+        /* بطاقة الجائزة المعروضة حالياً */
+        .prize-card {
+            background: linear-gradient(135deg, #0e2a56 0%, #004c8c 100%);
+            color: #fff;
+            padding: 20px;
+            border-radius: 18px;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(14, 42, 86, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .prize-badge {
+            background: var(--accent-orange);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 5px 15px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(242, 101, 34, 0.3);
+        }
+
+        .prize-amount {
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: -0.5px;
+        }
+
+        /* نافذة السحب والأسماء */
+        .draw-stage {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        /* عرض العداد 1 2 3 */
+        .countdown-number {
+            font-size: 64px;
+            font-weight: 900;
+            color: var(--accent-orange);
+            animation: zoomFade 0.9s ease-out infinite alternate;
+        }
+
+        @keyframes zoomFade {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+
+        /* دوران الأسماء بسرعة */
+        .rolling-name {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--secondary-blue);
+            animation: pulse 0.15s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.98); }
+            100% { transform: scale(1.02); }
+        }
+
+        /* اسم الفائز النهائي عند الثبات */
+        .winner-display {
+            font-size: 30px;
+            font-weight: 900;
+            color: #10b981;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.4); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* الأزرار التفاعلية */
+        .action-btn {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #e05310 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(242, 101, 34, 0.35);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(242, 101, 34, 0.45);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* شاشة الفائزين النهائية */
+        .final-results-card {
+            background: #fdfbf7;
+            border: 2px solid #fed7aa;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: right;
+        }
+
+        .winner-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+            border-right: 6px solid var(--accent-orange);
+        }
+
+        .winner-item:last-child {
+            margin-bottom: 0;
+            border-right-color: var(--secondary-blue);
+        }
+
+        .winner-item .badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            color: #334155;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .winner-item .w-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary-navy);
+        }
+
+        .winner-item .w-prize {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--accent-orange);
+            direction: ltr;
+        }
+
+        .contact-notice {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px dashed #93c5fd;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .candidates-count {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* توقيع المبرمج */
+        .developer-footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .developer-footer span {
+            color: var(--primary-navy);
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- الشعار والرأس -->
+    <div class="header">
+        <div class="logo-box">
+            <img src="1001467074.png" alt="درة المنورة للنقل الدولي" onerror="this.onerror=null; this.outerHTML='<h2 style=\'color:#0e2a56; font-weight:900;\'>درة المنورة DMTC</h2>';">
+        </div>
+        <h1 class="title">سحب مسابقة درة المنورة</h1>
+        <div class="subtitle">السحب الرسمي برعاية درة المنورة للنقل الدولي</div>
+    </div>
+
+    <!-- بطاقة تفاصيل السحب -->
+    <div class="prize-card" id="prizeCard">
+        <span class="prize-badge" id="currentPrizeBadge">السحب على الجائزة الأولى</span>
+        <div class="prize-amount" id="currentPrizeAmount">100 ر.س</div>
+    </div>
+
+    <!-- نافذة الأسماء والعداد -->
+    <div class="draw-stage" id="drawStage">
+        <div id="statusText" style="color: #64748b; font-size: 18px; font-weight: 700;">جاهز لبدء السحب العشوائي</div>
+    </div>
+
+    <!-- زر الإجراء الرئيسي -->
+    <button class="action-btn" id="startBtn" onclick="handleButtonClick()">ابدأ السحب على الجائزة الأولى</button>
+
+    <!-- شاشة إعلان الفائزين بعد اكتمال السحب -->
+    <div id="resultsArea" style="display: none;">
+        <div class="final-results-card">
+            <h3 style="color: var(--primary-navy); margin-bottom: 15px; text-align: center; font-weight: 900;">
+                🎉 الفائزون في مسابقة درة المنورة 🎉
+            </h3>
+            
+            <div class="winner-item">
+                <div>
+                    <span class="badge" style="background:#ffedd5; color:#c2410c;">المركز الأول</span>
+                    <div class="w-name" id="winner1Name">-</div>
+                </div>
+                <div class="w-prize">100 SAR</div>
+            </div>
+
+            <div class="winner-item">
+                <div>
+                    <span class="badge" style="background:#dbeafe; color:#1e40af;">المركز الثاني</span>
+                    <div class="w-name" id="winner2Name">-</div>
+                </div>
+                <div class="w-prize">50 SAR</div>
+            </div>
+
+            <div class="contact-notice">
+                📢 تهانينا للفائزين! سيتم التواصل معهم مباشرة عبر أرقامهم الخاصة لتسليم الجوائز.
+            </div>
+        </div>
+
+        <button class="action-btn" style="background: linear-gradient(135deg, #0e2a56 0%, #0077c8 100%);" onclick="resetDraw()">
+            🔄 بدء سحب جديد من البداية
+        </button>
+    </div>
+
+    <div class="candidates-count" id="candidateCount">عدد المشاركين المؤهلين: 117 مشارك</div>
+
+    <!-- توقيع المطور -->
+    <div class="developer-footer">برمجة : <span>م. أحمد العطاس</span>
+    </div>
+</div>
+
+<script>
+    // قائمة المشاركين الكاملة الـ 117 اسم
+    const originalParticipants = [
+        "تهاني", "ايمن هادي", "عمر سعيد بن سباح", "محمد فهد بن صنه", "حمدل بن سباح", 
+        "عوض قطن", "عمر خالد بن سلمه", "عبد الرحمن صالح باحارثه", "محمد السبيع", "علي بن سباح مكيفات", 
+        "عمر بن حصن", "عهد بافطيم", "فهمي صالح بارويشد", "صالح احمد بن صنه", "فهد بن صنه", 
+        "عبد الرحمن عمر بن حسن", "وكاله مقرم لسفريات", "عبدالله باسهل", "احمد الحجري", "برك ابوبكر النهيم باوزير", 
+        "احمد يسلم الحداد", "احمد عبد الباسط بادوود", "فاطمه محمد", "محمد ياسر بارويشد", "امل بن هلابي", 
+        "سبيت صالح باصهي", "بوليل", "فايز عمر بن مهنا", "مازن عبدالرحيم بادوود", "فارس ربيع باصهي", 
+        "مبروك سعد بافطيم", "مجاهد علي سعيد بن سلمه", "ام احمد سعيد بن سباح", "سلمان ربيع بن حصن", "عمر محمد بامهير", 
+        "محسن البحري", "زكريه فهد بن صنه", "وايل القحوم", "دحماني الحبشي", "سعد صالح بن سعد", 
+        "زايد الدقيل", "سالم حسين المثني", "جمعان الهندي", "احمد ابن الشكل", "بشار محمد احمد بن سلمه", 
+        "عبدالله سبيت باصهي", "ابوبكر سالم سهل باسهل", "فاطمه غازي", "ناصر بشر بن حترش", "سالم ضبوع", 
+        "ام سند", "نجاه سعيد باعرام", "محمد عمر بن سلمه قاقو", "احمد سعيد علي التميمي", "محمد عمر الصيعري", 
+        "مبارك ربيع بازهير", "علي عبدالله البحري", "صالح بن علوان", "ابو علي القويمي", "يوسف عبد السلام بادوود", 
+        "محمد صالح بادوود", "علي مبروك باعرام", "علي باحريش", "فهمي بامسق", "عمر محمد العطاس", 
+        "علي احمد الحداد", "خبره", "ياسر عمر بن مبريك", "عمر بن مبيريك", "زيد محمد صايل النهدي", 
+        "خالد سالم باصهي", "عبد العزيز صالح نصير", "احمد علي عمر بافقيه", "نجود باحفين", "عبدالعزيز محمد الديني", 
+        "حسين كرامه مطران", "احمد القحوم", "وسام احمد القحوم", "محمد بن زقر", "احمد هادي بن سعد", 
+        "انتصار محمد قايد", "عبدالله خالد كرامه رويشد", "سميره سالم", "محمد ياسر بن عيشه", "ام عزام", 
+        "عبدالوهب الكندي", "محمد سليمان بن حصن", "بشير سمير بن حصن", "احمد محمد بن حسن", "عامر صالح المحمدي", 
+        "عبدالحكيم محمد بانوبي", "علي محمد علي بانوبي", "هايل سعيد بانوبي", "فهد بن عبد العزيز", "محمد برهيم جروان", 
+        "ردفان بن حسن", "خليل برهيم جروان", "سعيد مبارك", "معاذ علي باحفين", "عبدالحكيم عمر بن حسن", 
+        "رزان فايز بن صنه", "راشد باحفين", "اشرف بن سالم", "احمد يسلم عليو", "ام هاجر", 
+        "زيدان عارفه بانفيل", "ياسر بن حسن", "عدنان قندوان", "مقبل يسلم بن نفيل", "شاكر عبيد باهادي", 
+        "عمر علي برك باحريش", "حسن مبارك بن ماضي", "اماني صالح", "صلوحي خميس الحداد", "عمر علي بن رضوان", 
+        "حسوني القفيل", "احمد محمد العطاس"
+    ];
+
+    let pool = [...originalParticipants];
+    let drawStep = 1; // 1: الجائزة الأولى، 2: الجائزة الثانية، 3: انتهى
+    let winner1 = null;
+    let winner2 = null;
+
+    const prizeBadge = document.getElementById("currentPrizeBadge");
+    const prizeAmount = document.getElementById("currentPrizeAmount");
+    const drawStage = document.getElementById("drawStage");
+    const startBtn = document.getElementById("startBtn");
+    const resultsArea = document.getElementById("resultsArea");
+    const prizeCard = document.getElementById("prizeCard");
+
+    function handleButtonClick() {
+        if (drawStep === 1) {
+            runCountdownAndDraw(1, "100 ر.س");
+        } else if (drawStep === 2) {
+            runCountdownAndDraw(2, "50 ر.س");
+        }
+    }
+
+    // تشغيل العداد 1 ثم 2 ثم 3 ثم بدء الروليت العشوائي
+    function runCountdownAndDraw(step, prize) {
+        startBtn.disabled = true;
+        let count = 1;
+
+        drawStage.innerHTML = `<div class="countdown-number">${count}</div>`;
+
+        let countInterval = setInterval(() => {
+            count++;
+            if (count <= 3) {
+                drawStage.innerHTML = `<div class="countdown-number">${count}</div>`;
+            } else {
+                clearInterval(countInterval);
+                startNameShuffling(step, prize);
+            }
+        }, 1000);
+    }
+
+    // حركة دوران الأسماء بسرعة وتحديد الفائز
+    function startNameShuffling(step, prize) {
+        let duration = 3500;
+        let intervalTime = 60;
+        let startTime = Date.now();
+
+        let rollInterval = setInterval(() => {
+            let randomIndex = Math.floor(Math.random() * pool.length);
+            drawStage.innerHTML = `<div class="rolling-name">${pool[randomIndex]}</div>`;
+
+            if (Date.now() - startTime >= duration) {
+                clearInterval(rollInterval);
+                selectWinner(step, prize);
+            }
+        }, intervalTime);
+    }
+
+    // اختيار الفائز وتثبيته واستبعاده من السحب القادم
+    function selectWinner(step, prize) {
+        let winningIndex = Math.floor(Math.random() * pool.length);
+        let selectedPerson = pool.splice(winningIndex, 1)[0];
+
+        triggerCelebration();
+
+        if (step === 1) {
+            winner1 = selectedPerson;
+            drawStage.innerHTML = `
+                <div style="font-size:16px; color:#c2410c; font-weight:700; margin-bottom:5px;">الفائز بالجائزة الأولى (100 ر.س) هو:</div>
+                <div class="winner-display">${winner1}</div>
+            `;
+            
+            drawStep = 2;
+            startBtn.disabled = false;
+            startBtn.innerText = "السحب على الجائزة الثانية (50 ر.س)";
+            startBtn.style.background = "linear-gradient(135deg, #0077c8 0%, #004c8c 100%)";
+            prizeBadge.innerText = "السحب القادم: الجائزة الثانية";
+            prizeAmount.innerText = "50 ر.س";
+        } else if (step === 2) {
+            winner2 = selectedPerson;
+            drawStage.innerHTML = `
+                <div style="font-size:16px; color:#0077c8; font-weight:700; margin-bottom:5px;">الفائز بالجائزة الثانية (50 ر.س) هو:</div>
+                <div class="winner-display">${winner2}</div>
+            `;
+
+            drawStep = 3;
+            startBtn.style.display = "none";
+            prizeCard.style.display = "none";
+            
+            document.getElementById("winner1Name").innerText = winner1;
+            document.getElementById("winner2Name").innerText = winner2;
+            
+            setTimeout(() => {
+                resultsArea.style.display = "block";
+            }, 1200);
+        }
+    }
+
+    // إطلاق قصاصات الاحتفال
+    function triggerCelebration() {
+        confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#f26522', '#0077c8', '#ffb100', '#10b981']
+        });
+    }
+
+    // إعادة ضبط السحب من جديد
+    function resetDraw() {
+        pool = [...originalParticipants];
+        drawStep = 1;
+        winner1 = null;
+        winner2 = null;
+
+        prizeCard.style.display = "block";
+        resultsArea.style.display = "none";
+        startBtn.style.display = "inline-block";
+        startBtn.disabled = false;
+
+        prizeBadge.innerText = "السحب على الجائزة الأولى";
+        prizeAmount.innerText = "100 ر.س";
+        startBtn.innerText = "ابدأ السحب على الجائزة الأولى";
+        startBtn.style.background = "linear-gradient(135deg, var(--accent-orange) 0%, #e05310 100%)";
+        drawStage.innerHTML = `<div id="statusText" style="color: #64748b; font-size: 18px; font-weight: 700;">جاهز لبدء السحب العشوائي</div>`;
+    }
+</script>
+
+</body>
+</html>
